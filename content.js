@@ -139,42 +139,22 @@
         title: ''
       };
 
-      // Try to get the watch title from the page - be more specific
-      const titleElement = document.querySelector('h1') || 
-                          document.querySelector('.watch-title') ||
-                          document.querySelector('.product-title') ||
-                          document.querySelector('[class*="product"]') ||
-                          document.querySelector('[class*="item"]');
+      // Target the specific HTML structure provided by the user
+      const productTitleElement = document.querySelector('h1.product-title');
+      const productSubtitleElement = document.querySelector('.product-subtitle');
+      const referenceNumberElement = document.querySelector('h5.reference-number');
       
-      if (titleElement) {
-        watchInfo.title = titleElement.textContent.trim();
+      console.log('Found elements:', {
+        productTitle: productTitleElement?.textContent?.trim(),
+        productSubtitle: productSubtitleElement?.textContent?.trim(),
+        referenceNumber: referenceNumberElement?.textContent?.trim()
+      });
+
+      // Extract from product title (main watch name)
+      if (productTitleElement) {
+        watchInfo.title = productTitleElement.textContent.trim();
         
-        // Filter out common unwanted text
-        const unwantedTexts = [
-          'cookies', 'cookie', 'privacy', 'terms', 'accept', 'decline',
-          'we use', 'our cookies', 'this website', 'continue', 'close',
-          'advertisement', 'ad', 'sponsored', 'newsletter', 'subscribe'
-        ];
-        
-        // Check if title contains unwanted text
-        const titleLower = watchInfo.title.toLowerCase();
-        const hasUnwantedText = unwantedTexts.some(text => titleLower.includes(text));
-        
-        if (hasUnwantedText) {
-          console.log('Title contains unwanted text, trying alternative selectors');
-          // Try alternative selectors
-          const altTitleElement = document.querySelector('.product-name') ||
-                                document.querySelector('.watch-name') ||
-                                document.querySelector('.item-name') ||
-                                document.querySelector('[data-testid*="title"]') ||
-                                document.querySelector('[class*="name"]');
-          
-          if (altTitleElement) {
-            watchInfo.title = altTitleElement.textContent.trim();
-          }
-        }
-        
-        // Parse the title to extract brand, model, and reference
+        // Parse the title to extract brand and model
         const titleText = watchInfo.title;
         
         // Common watch brands to look for
@@ -191,66 +171,63 @@
             break;
           }
         }
-        
+      }
+
+      // Extract reference number if available
+      if (referenceNumberElement) {
+        const referenceText = referenceNumberElement.textContent.trim();
         // Look for reference numbers (usually alphanumeric codes)
-        const referenceMatch = titleText.match(/([A-Z]{1,3}\d{3,6}[A-Z]?)/);
+        const referenceMatch = referenceText.match(/([A-Z]{1,3}\d{3,6}[A-Z]?)/);
         if (referenceMatch) {
           watchInfo.reference = referenceMatch[1];
         }
       }
 
-      // If we still don't have brand/model, try more specific page content
-      if (!watchInfo.brand || !watchInfo.model) {
-        // Look for watch details in specific page sections, not entire body
-        const contentSelectors = [
-          '.product-description',
-          '.watch-description', 
-          '.item-description',
-          '.product-details',
-          '.watch-details',
-          '.item-details',
-          '[class*="description"]',
-          '[class*="details"]'
-        ];
+      // If we still don't have brand/model, try product subtitle
+      if ((!watchInfo.brand || !watchInfo.model) && productSubtitleElement) {
+        const subtitleText = productSubtitleElement.textContent.trim();
         
-        let pageText = '';
-        for (const selector of contentSelectors) {
-          const element = document.querySelector(selector);
-          if (element) {
-            pageText += element.textContent + ' ';
+        // Try to find brand and model in subtitle
+        const commonBrands = ['Rolex', 'Patek Philippe', 'Audemars Piguet', 'Omega', 'Cartier', 'IWC', 'Jaeger-LeCoultre', 'Vacheron Constantin', 'Breguet', 'A. Lange & Söhne', 'F.P. Journe', 'Richard Mille', 'Hublot', 'Panerai', 'TAG Heuer', 'Breitling', 'Tudor', 'Grand Seiko', 'Seiko', 'Casio', 'Swatch', 'Longines', 'Tissot', 'Hamilton', 'Mido', 'Oris', 'Nomos', 'Glashütte Original', 'Blancpain', 'Piaget', 'Chopard', 'Bvlgari', 'Hermès', 'Louis Vuitton', 'Girard-Perregaux', 'Ulysse Nardin', 'Zenith', 'Montblanc', 'Bell & Ross', 'MB&F', 'Urwerk', 'De Bethune', 'Ressence', 'Grönefeld', 'Kari Voutilainen', 'Philippe Dufour', 'Roger Smith', 'George Daniels'];
+        
+        const words = subtitleText.split(' ');
+        
+        for (let i = 0; i < words.length; i++) {
+          if (commonBrands.includes(words[i])) {
+            if (!watchInfo.brand) {
+              watchInfo.brand = words[i];
+            }
+            // Get the next few words as the model
+            const modelWords = words.slice(i + 1);
+            if (!watchInfo.model) {
+              watchInfo.model = modelWords.join(' ').replace(/[^\w\s-]/g, '').trim();
+            }
             break;
           }
         }
-        
-        // If no specific sections found, try main content area
-        if (!pageText) {
-          const mainContent = document.querySelector('main') || 
-                            document.querySelector('.main') ||
-                            document.querySelector('.content') ||
-                            document.querySelector('[role="main"]');
-          if (mainContent) {
-            pageText = mainContent.textContent;
-          }
-        }
-        
-        if (pageText) {
-          // Try to find brand and model in various formats
-          const brandModelPatterns = [
-            /([A-Za-z\s&]+)\s+([A-Za-z\s-]+)/,
-            /([A-Za-z\s&]+)\s+([A-Za-z\s-]+)\s+([A-Z]{1,3}\d{3,6}[A-Z]?)/
-          ];
+      }
 
-          for (const pattern of brandModelPatterns) {
-            const match = pageText.match(pattern);
-            if (match) {
+      // Final fallback: try to find any text that looks like a watch brand
+      if (!watchInfo.brand || !watchInfo.model) {
+        // Look in the entire product title area for watch-related content
+        const productArea = document.querySelector('.product-title, .product-subtitle, .reference-number');
+        if (productArea) {
+          const areaText = productArea.textContent;
+          
+          // Look for any watch brand mentions
+          const commonBrands = ['Rolex', 'Patek Philippe', 'Audemars Piguet', 'Omega', 'Cartier', 'IWC', 'Jaeger-LeCoultre', 'Vacheron Constantin', 'Breguet', 'A. Lange & Söhne', 'F.P. Journe', 'Richard Mille', 'Hublot', 'Panerai', 'TAG Heuer', 'Breitling', 'Tudor', 'Grand Seiko', 'Seiko', 'Casio', 'Swatch', 'Longines', 'Tissot', 'Hamilton', 'Mido', 'Oris', 'Nomos', 'Glashütte Original', 'Blancpain', 'Piaget', 'Chopard', 'Bvlgari', 'Hermès', 'Louis Vuitton', 'Girard-Perregaux', 'Ulysse Nardin', 'Zenith', 'Montblanc', 'Bell & Ross', 'MB&F', 'Urwerk', 'De Bethune', 'Ressence', 'Grönefeld', 'Kari Voutilainen', 'Philippe Dufour', 'Roger Smith', 'George Daniels'];
+          
+          for (const brand of commonBrands) {
+            if (areaText.includes(brand)) {
               if (!watchInfo.brand) {
-                watchInfo.brand = match[1]?.trim();
+                watchInfo.brand = brand;
               }
-              if (!watchInfo.model) {
-                watchInfo.model = match[2]?.trim();
-              }
-              if (!watchInfo.reference && match[3]) {
-                watchInfo.reference = match[3];
+              // Try to extract model from surrounding text
+              const brandIndex = areaText.indexOf(brand);
+              const afterBrand = areaText.substring(brandIndex + brand.length);
+              const words = afterBrand.split(' ').filter(word => word.trim().length > 0);
+              if (words.length > 0 && !watchInfo.model) {
+                watchInfo.model = words.slice(0, 3).join(' ').trim();
               }
               break;
             }
@@ -258,7 +235,7 @@
         }
       }
 
-      console.log('Extracted watch info:', watchInfo);
+      console.log('Final extracted watch info:', watchInfo);
 
       if (watchInfo.brand && watchInfo.model) {
         displayMarketValue(watchInfo);
