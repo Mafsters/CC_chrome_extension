@@ -158,7 +158,7 @@
 
   function fetchMarketData(carInfo, overlay) {
     // Create a direct Google search link for real-time pricing data
-    const searchQuery = `${carInfo.year} ${carInfo.make} ${carInfo.model} price value market`;
+    const searchQuery = `${carInfo.year} ${carInfo.make} ${carInfo.model} price value`;
     const googleSearchUrl = `https://www.google.com/search?q=${encodeURIComponent(searchQuery)}`;
     
     // Show the data with a direct Google search link
@@ -172,7 +172,7 @@
         <div class="search-header">🔍 <strong>Get Real-Time Pricing</strong></div>
         <p>Click below to search Google for current market values:</p>
         <a href="${googleSearchUrl}" target="_blank" class="google-search-btn">
-          🔍 Search Google for "${carInfo.year} ${carInfo.make} ${carInfo.model} price"
+          🔍 Search Google for "${carInfo.year} ${carInfo.make} ${carInfo.model} price value"
         </a>
         <div class="search-tip">
           <small>💡 Tip: Look for Google's AI Overview section for instant pricing data!</small>
