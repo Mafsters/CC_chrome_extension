@@ -139,13 +139,40 @@
         title: ''
       };
 
-      // Try to get the watch title from the page
+      // Try to get the watch title from the page - be more specific
       const titleElement = document.querySelector('h1') || 
                           document.querySelector('.watch-title') ||
-                          document.querySelector('[class*="title"]');
+                          document.querySelector('.product-title') ||
+                          document.querySelector('[class*="product"]') ||
+                          document.querySelector('[class*="item"]');
       
       if (titleElement) {
         watchInfo.title = titleElement.textContent.trim();
+        
+        // Filter out common unwanted text
+        const unwantedTexts = [
+          'cookies', 'cookie', 'privacy', 'terms', 'accept', 'decline',
+          'we use', 'our cookies', 'this website', 'continue', 'close',
+          'advertisement', 'ad', 'sponsored', 'newsletter', 'subscribe'
+        ];
+        
+        // Check if title contains unwanted text
+        const titleLower = watchInfo.title.toLowerCase();
+        const hasUnwantedText = unwantedTexts.some(text => titleLower.includes(text));
+        
+        if (hasUnwantedText) {
+          console.log('Title contains unwanted text, trying alternative selectors');
+          // Try alternative selectors
+          const altTitleElement = document.querySelector('.product-name') ||
+                                document.querySelector('.watch-name') ||
+                                document.querySelector('.item-name') ||
+                                document.querySelector('[data-testid*="title"]') ||
+                                document.querySelector('[class*="name"]');
+          
+          if (altTitleElement) {
+            watchInfo.title = altTitleElement.textContent.trim();
+          }
+        }
         
         // Parse the title to extract brand, model, and reference
         const titleText = watchInfo.title;
@@ -172,30 +199,61 @@
         }
       }
 
-      // If we couldn't extract from title, try other page elements
+      // If we still don't have brand/model, try more specific page content
       if (!watchInfo.brand || !watchInfo.model) {
-        // Look for watch details in the page content
-        const pageText = document.body.textContent;
-        
-        // Try to find brand and model in various formats
-        const brandModelPatterns = [
-          /([A-Za-z\s&]+)\s+([A-Za-z\s-]+)/,
-          /([A-Za-z\s&]+)\s+([A-Za-z\s-]+)\s+([A-Z]{1,3}\d{3,6}[A-Z]?)/
+        // Look for watch details in specific page sections, not entire body
+        const contentSelectors = [
+          '.product-description',
+          '.watch-description', 
+          '.item-description',
+          '.product-details',
+          '.watch-details',
+          '.item-details',
+          '[class*="description"]',
+          '[class*="details"]'
         ];
-
-        for (const pattern of brandModelPatterns) {
-          const match = pageText.match(pattern);
-          if (match) {
-            if (!watchInfo.brand) {
-              watchInfo.brand = match[1]?.trim();
-            }
-            if (!watchInfo.model) {
-              watchInfo.model = match[2]?.trim();
-            }
-            if (!watchInfo.reference && match[3]) {
-              watchInfo.reference = match[3];
-            }
+        
+        let pageText = '';
+        for (const selector of contentSelectors) {
+          const element = document.querySelector(selector);
+          if (element) {
+            pageText += element.textContent + ' ';
             break;
+          }
+        }
+        
+        // If no specific sections found, try main content area
+        if (!pageText) {
+          const mainContent = document.querySelector('main') || 
+                            document.querySelector('.main') ||
+                            document.querySelector('.content') ||
+                            document.querySelector('[role="main"]');
+          if (mainContent) {
+            pageText = mainContent.textContent;
+          }
+        }
+        
+        if (pageText) {
+          // Try to find brand and model in various formats
+          const brandModelPatterns = [
+            /([A-Za-z\s&]+)\s+([A-Za-z\s-]+)/,
+            /([A-Za-z\s&]+)\s+([A-Za-z\s-]+)\s+([A-Z]{1,3}\d{3,6}[A-Z]?)/
+          ];
+
+          for (const pattern of brandModelPatterns) {
+            const match = pageText.match(pattern);
+            if (match) {
+              if (!watchInfo.brand) {
+                watchInfo.brand = match[1]?.trim();
+              }
+              if (!watchInfo.model) {
+                watchInfo.model = match[2]?.trim();
+              }
+              if (!watchInfo.reference && match[3]) {
+                watchInfo.reference = match[3];
+              }
+              break;
+            }
           }
         }
       }
@@ -206,11 +264,58 @@
         displayMarketValue(watchInfo);
       } else {
         console.log('Could not extract sufficient watch information');
+        // Show a helpful message instead of broken data
+        displayWatchExtractionError();
       }
 
     } catch (error) {
       console.error('Error extracting watch info:', error);
+      displayWatchExtractionError();
     }
+  }
+
+  function displayWatchExtractionError() {
+    // Remove existing overlay if present
+    const existingOverlay = document.getElementById('car-market-value-overlay');
+    if (existingOverlay) {
+      existingOverlay.remove();
+    }
+
+    // Create overlay with error message
+    const overlay = document.createElement('div');
+    overlay.id = 'car-market-value-overlay';
+    overlay.innerHTML = `
+      <div class="market-value-container">
+        <div class="market-value-header">
+          <h3>⌚ Watch Value Tracker</h3>
+          <button class="close-btn" onclick="this.parentElement.parentElement.parentElement.remove()">×</button>
+        </div>
+        <div class="car-info">
+          <p><strong>Manual Search Required</strong></p>
+        </div>
+        <div class="market-value-content">
+          <div class="google-search-section">
+            <div class="search-header">🔍 <strong>Get Real-Time Pricing</strong></div>
+            <p>We couldn't automatically detect the watch details. Please search manually:</p>
+            <a href="https://www.google.com/search?q=watch+price+value" target="_blank" class="google-search-btn">
+              🔍 Search Google for Watch Values
+            </a>
+            <div class="search-tip">
+              <small>💡 Tip: Include the brand, model, and reference number for best results!</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Position the overlay
+    overlay.style.position = 'fixed';
+    overlay.style.top = '20px';
+    overlay.style.right = '20px';
+    overlay.style.zIndex = '10000';
+    overlay.style.maxWidth = '350px';
+
+    document.body.appendChild(overlay);
   }
 
   function displayMarketValue(itemInfo) {
