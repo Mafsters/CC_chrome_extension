@@ -1,26 +1,30 @@
 {
   "manifest_version": 3,
-  "name": "Car Market Value Tracker",
+  "name": "Collectibles Market Value Tracker",
   "version": "1.0",
-  "description": "Shows market values for cars on collectingcars.com",
+  "description": "Shows market values for cars on collectingcars.com and watches on watchcollecting.com",
   "permissions": [
     "activeTab",
     "storage"
   ],
   "host_permissions": [
     "https://collectingcars.com/*",
+    "https://watchcollecting.com/*",
     "https://api.edmunds.com/*"
   ],
   "content_scripts": [
     {
-      "matches": ["https://collectingcars.com/for-sale/*"],
+      "matches": [
+        "https://collectingcars.com/for-sale/*",
+        "https://watchcollecting.com/*"
+      ],
       "js": ["content.js"],
       "css": ["styles.css"]
     }
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Car Market Value Tracker"
+    "default_title": "Collectibles Market Value Tracker"
   },
   "icons": {
     "16": "icons/icon16.png",

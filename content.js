@@ -1,4 +1,4 @@
-// Car Market Value Tracker - Content Script (Simplified)
+// Collectibles Market Value Tracker - Content Script (Simplified)
 (function() {
   'use strict';
 
@@ -12,14 +12,27 @@
   function init() {
     // Wait a bit more for dynamic content to load
     setTimeout(() => {
-      extractCarInfo();
+      detectSiteAndExtractInfo();
     }, 2000);
+  }
+
+  function detectSiteAndExtractInfo() {
+    const currentUrl = window.location.href;
+    
+    if (currentUrl.includes('collectingcars.com')) {
+      extractCarInfo();
+    } else if (currentUrl.includes('watchcollecting.com')) {
+      extractWatchInfo();
+    } else {
+      console.log('Site not supported');
+    }
   }
 
   function extractCarInfo() {
     try {
       // Extract car information from the page
       const carInfo = {
+        type: 'car',
         make: '',
         model: '',
         year: '',
@@ -115,7 +128,92 @@
     }
   }
 
-  function displayMarketValue(carInfo) {
+  function extractWatchInfo() {
+    try {
+      // Extract watch information from the page
+      const watchInfo = {
+        type: 'watch',
+        brand: '',
+        model: '',
+        reference: '',
+        title: ''
+      };
+
+      // Try to get the watch title from the page
+      const titleElement = document.querySelector('h1') || 
+                          document.querySelector('.watch-title') ||
+                          document.querySelector('[class*="title"]');
+      
+      if (titleElement) {
+        watchInfo.title = titleElement.textContent.trim();
+        
+        // Parse the title to extract brand, model, and reference
+        const titleText = watchInfo.title;
+        
+        // Common watch brands to look for
+        const commonBrands = ['Rolex', 'Patek Philippe', 'Audemars Piguet', 'Omega', 'Cartier', 'IWC', 'Jaeger-LeCoultre', 'Vacheron Constantin', 'Breguet', 'A. Lange & Söhne', 'F.P. Journe', 'Richard Mille', 'Hublot', 'Panerai', 'TAG Heuer', 'Breitling', 'Tudor', 'Grand Seiko', 'Seiko', 'Casio', 'Swatch', 'Longines', 'Tissot', 'Hamilton', 'Mido', 'Oris', 'Nomos', 'Glashütte Original', 'Blancpain', 'Piaget', 'Chopard', 'Bvlgari', 'Hermès', 'Louis Vuitton', 'Girard-Perregaux', 'Ulysse Nardin', 'Zenith', 'Montblanc', 'Bell & Ross', 'MB&F', 'Urwerk', 'De Bethune', 'Ressence', 'Grönefeld', 'Kari Voutilainen', 'Philippe Dufour', 'Roger Smith', 'George Daniels'];
+        
+        const words = titleText.split(' ');
+        
+        for (let i = 0; i < words.length; i++) {
+          if (commonBrands.includes(words[i])) {
+            watchInfo.brand = words[i];
+            // Get the next few words as the model
+            const modelWords = words.slice(i + 1);
+            watchInfo.model = modelWords.join(' ').replace(/[^\w\s-]/g, '').trim();
+            break;
+          }
+        }
+        
+        // Look for reference numbers (usually alphanumeric codes)
+        const referenceMatch = titleText.match(/([A-Z]{1,3}\d{3,6}[A-Z]?)/);
+        if (referenceMatch) {
+          watchInfo.reference = referenceMatch[1];
+        }
+      }
+
+      // If we couldn't extract from title, try other page elements
+      if (!watchInfo.brand || !watchInfo.model) {
+        // Look for watch details in the page content
+        const pageText = document.body.textContent;
+        
+        // Try to find brand and model in various formats
+        const brandModelPatterns = [
+          /([A-Za-z\s&]+)\s+([A-Za-z\s-]+)/,
+          /([A-Za-z\s&]+)\s+([A-Za-z\s-]+)\s+([A-Z]{1,3}\d{3,6}[A-Z]?)/
+        ];
+
+        for (const pattern of brandModelPatterns) {
+          const match = pageText.match(pattern);
+          if (match) {
+            if (!watchInfo.brand) {
+              watchInfo.brand = match[1]?.trim();
+            }
+            if (!watchInfo.model) {
+              watchInfo.model = match[2]?.trim();
+            }
+            if (!watchInfo.reference && match[3]) {
+              watchInfo.reference = match[3];
+            }
+            break;
+          }
+        }
+      }
+
+      console.log('Extracted watch info:', watchInfo);
+
+      if (watchInfo.brand && watchInfo.model) {
+        displayMarketValue(watchInfo);
+      } else {
+        console.log('Could not extract sufficient watch information');
+      }
+
+    } catch (error) {
+      console.error('Error extracting watch info:', error);
+    }
+  }
+
+  function displayMarketValue(itemInfo) {
     // Remove existing overlay if present
     const existingOverlay = document.getElementById('car-market-value-overlay');
     if (existingOverlay) {
@@ -125,14 +223,18 @@
     // Create overlay
     const overlay = document.createElement('div');
     overlay.id = 'car-market-value-overlay';
+    
+    const icon = itemInfo.type === 'car' ? '🚗' : '⌚';
+    const title = itemInfo.type === 'car' ? 'Get Real-Time Car Values' : 'Get Real-Time Watch Values';
+    
     overlay.innerHTML = `
       <div class="market-value-container">
         <div class="market-value-header">
-          <h3>🚗 Get Real-Time Car Values</h3>
+          <h3>${icon} ${title}</h3>
           <button class="close-btn" onclick="this.parentElement.parentElement.parentElement.remove()">×</button>
         </div>
         <div class="car-info">
-          <p><strong>${carInfo.year} ${carInfo.make} ${carInfo.model}</strong></p>
+          <p><strong>${formatItemDisplay(itemInfo)}</strong></p>
         </div>
         <div class="market-value-content">
           <div class="loading">Loading market data...</div>
@@ -150,23 +252,52 @@
     document.body.appendChild(overlay);
 
     // Fetch market data
-    fetchMarketData(carInfo, overlay);
+    fetchMarketData(itemInfo, overlay);
   }
 
-  function fetchMarketData(carInfo, overlay) {
+  function formatItemDisplay(itemInfo) {
+    if (itemInfo.type === 'car') {
+      return `${itemInfo.year} ${itemInfo.make} ${itemInfo.model}`;
+    } else if (itemInfo.type === 'watch') {
+      let display = `${itemInfo.brand} ${itemInfo.model}`;
+      if (itemInfo.reference) {
+        display += ` (Ref: ${itemInfo.reference})`;
+      }
+      return display;
+    }
+    return '';
+  }
+
+  function fetchMarketData(itemInfo, overlay) {
     // Create a direct Google search link for real-time pricing data
-    const searchQuery = `${carInfo.year} ${carInfo.make} ${carInfo.model} price value`;
+    let searchQuery = '';
+    
+    if (itemInfo.type === 'car') {
+      searchQuery = `${itemInfo.year} ${itemInfo.make} ${itemInfo.model} price value`;
+    } else if (itemInfo.type === 'watch') {
+      searchQuery = `${itemInfo.brand} ${itemInfo.model}`;
+      if (itemInfo.reference) {
+        searchQuery += ` ${itemInfo.reference}`;
+      }
+      searchQuery += ` price value`;
+    }
+    
     const googleSearchUrl = `https://www.google.com/search?q=${encodeURIComponent(searchQuery)}`;
     
     // Show only the Google search section
     const marketValueContent = overlay.querySelector('.market-value-content');
+    
+    const itemType = itemInfo.type === 'car' ? 'car' : 'watch';
+    const searchButtonText = itemInfo.type === 'car' 
+      ? `🔍 Search Google for "${itemInfo.year} ${itemInfo.make} ${itemInfo.model} price value"`
+      : `🔍 Search Google for "${itemInfo.brand} ${itemInfo.model} price value"`;
     
     marketValueContent.innerHTML = `
       <div class="google-search-section">
         <div class="search-header">🔍 <strong>Get Real-Time Pricing</strong></div>
         <p>Click below to search Google for current market values:</p>
         <a href="${googleSearchUrl}" target="_blank" class="google-search-btn">
-          🔍 Search Google for "${carInfo.year} ${carInfo.make} ${carInfo.model} price value"
+          ${searchButtonText}
         </a>
         <div class="search-tip">
           <small>💡 Tip: Look for Google's AI Overview section for instant pricing data!</small>

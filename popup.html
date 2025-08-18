@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Car Market Value Tracker</title>
+  <title>Collectibles Market Value Tracker</title>
   <style>
     body {
       width: 300px;
@@ -55,6 +55,32 @@
       line-height: 1.4;
     }
     
+    .supported-sites {
+      background: #e8f4fd;
+      border: 1px solid #bee5eb;
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 20px;
+    }
+    
+    .supported-sites h3 {
+      margin: 0 0 8px 0;
+      color: #0c5460;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    
+    .supported-sites ul {
+      margin: 8px 0 0 0;
+      padding-left: 20px;
+    }
+    
+    .supported-sites li {
+      color: #0c5460;
+      font-size: 12px;
+      margin: 4px 0;
+    }
+    
     .footer {
       text-align: center;
       margin-top: 20px;
@@ -67,28 +93,37 @@
 </head>
 <body>
   <div class="header">
-    <h1>🚗 Car Market Value Tracker</h1>
+    <h1>🚗⌚ Collectibles Market Value Tracker</h1>
   </div>
   
   <div class="status">
-    ✅ Extension is active and monitoring collectingcars.com
+    ✅ Extension is active and monitoring supported sites
+  </div>
+  
+  <div class="supported-sites">
+    <h3>Supported Sites:</h3>
+    <ul>
+      <li>🚗 <strong>collectingcars.com</strong> - Classic and luxury cars</li>
+      <li>⌚ <strong>watchcollecting.com</strong> - Luxury timepieces</li>
+    </ul>
   </div>
   
   <div class="info">
     <h3>How it works:</h3>
-    <p>When you visit a car listing on collectingcars.com, this extension will automatically detect the car details and display estimated market values based on condition and rarity.</p>
+    <p>When you visit a car or watch listing on supported sites, this extension will automatically detect the item details and display a Google search button for real-time market values.</p>
   </div>
   
   <div class="info">
     <h3>Current features:</h3>
-    <p>• Automatic car detection from page content<br>
-    • Market value estimates for different conditions<br>
-    • Rarity and market trend analysis<br>
-    • Clean, non-intrusive overlay display</p>
+    <p>• Automatic item detection from page content<br>
+    • Google search integration for real-time pricing<br>
+    • Support for both cars and watches<br>
+    • Clean, non-intrusive overlay display<br>
+    • No fake estimates - only real market data</p>
   </div>
   
   <div class="footer">
-    <p>Values are estimates only. For accurate valuations, consult professional appraisers.</p>
+    <p>Values come from Google search results. For accurate valuations, consult professional appraisers.</p>
   </div>
 </body>
 </html>

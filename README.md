@@ -1,25 +1,36 @@
-# Car Market Value Tracker - Chrome Extension
+# Collectibles Market Value Tracker - Chrome Extension
 
-A Chrome extension that automatically displays estimated market values for cars when browsing [collectingcars.com](https://collectingcars.com).
+A Chrome extension that automatically displays real-time market values for cars on [collectingcars.com](https://collectingcars.com) and watches on [watchcollecting.com](https://watchcollecting.com).
 
 ## Features
 
-- 🚗 **Automatic Detection**: Automatically detects car information from collectingcars.com listing pages
-- 💰 **Market Value Estimates**: Provides estimated values for different condition levels (Good, Excellent, Concours)
-- 📊 **Market Analysis**: Shows rarity levels and market trends
+- 🚗 **Car Detection**: Automatically detects car information from collectingcars.com listing pages
+- ⌚ **Watch Detection**: Automatically detects watch information from watchcollecting.com listing pages
+- 🔍 **Google Search Integration**: Direct links to Google search for real-time pricing data
+- 📊 **Real Market Data**: No fake estimates - only real-time market information
 - 🎨 **Clean Interface**: Non-intrusive overlay that appears in the top-right corner
 - 📱 **Responsive Design**: Works on both desktop and mobile devices
 
 ## How It Works
 
-1. **Page Detection**: The extension activates when you visit any car listing page on collectingcars.com
-2. **Car Information Extraction**: Automatically extracts the car's make, model, and year from the page content
-3. **Market Value Calculation**: Generates realistic market estimates based on:
-   - Car make and model
-   - Year and age
-   - Brand rarity and desirability
-   - Market trends
-4. **Display**: Shows a clean overlay with value estimates and market insights
+1. **Site Detection**: The extension activates when you visit car or watch listing pages on supported sites
+2. **Item Information Extraction**: Automatically extracts the item's details from the page content
+3. **Google Search Integration**: Provides direct links to Google search for current market values
+4. **Display**: Shows a clean overlay with Google search buttons for real-time data
+
+## Supported Sites
+
+### 🚗 **collectingcars.com**
+- Classic and luxury cars
+- Vintage automobiles
+- Sports cars and supercars
+- Collector vehicles
+
+### ⌚ **watchcollecting.com**
+- Luxury timepieces
+- Vintage watches
+- Limited edition pieces
+- High-end brands (Rolex, Patek Philippe, Audemars Piguet, etc.)
 
 ## Installation
 
@@ -43,24 +54,31 @@ You can use any image editing software or online icon generators to create these
 
 ## Usage
 
+### For Cars (collectingcars.com)
 1. **Navigate** to any car listing on [collectingcars.com](https://collectingcars.com)
 2. **Wait** for the page to fully load (the extension needs 2-3 seconds to analyze the content)
 3. **Look** for the market value overlay in the top-right corner
-4. **Review** the estimated values for different condition levels
-5. **Close** the overlay using the × button when done
+4. **Click** the Google search button to get real-time pricing data
 
-## Example
+### For Watches (watchcollecting.com)
+1. **Navigate** to any watch listing on [watchcollecting.com](https://watchcollecting.com)
+2. **Wait** for the page to fully load
+3. **Look** for the market value overlay in the top-right corner
+4. **Click** the Google search button to get real-time pricing data
 
+## Examples
+
+### Car Example
 When you visit a page like [https://collectingcars.com/for-sale/2003-ferrari-360-spider-3](https://collectingcars.com/for-sale/2003-ferrari-360-spider-3), the extension will:
-
 1. Detect: 2003 Ferrari 360 Spider
-2. Calculate market values based on Ferrari's premium status and the 360 Spider's desirability
-3. Display estimates like:
-   - Good Condition: $120,000
-   - Excellent Condition: $150,000  
-   - Concours Condition: $195,000
-   - Market Trend: Rising
-   - Rarity: Very Rare
+2. Show Google search button for "2003 Ferrari 360 Spider price value"
+3. Provide direct access to real-time market data
+
+### Watch Example
+When you visit a watch listing, the extension will:
+1. Detect: Rolex Submariner (Ref: 126610LN)
+2. Show Google search button for "Rolex Submariner 126610LN price value"
+3. Provide direct access to current market prices
 
 ## Technical Details
 
@@ -68,7 +86,7 @@ When you visit a page like [https://collectingcars.com/for-sale/2003-ferrari-360
 ```
 CC_chrome_extension/
 ├── manifest.json          # Extension configuration
-├── content.js            # Main content script
+├── content.js            # Main content script (supports cars & watches)
 ├── styles.css            # Overlay styling
 ├── popup.html            # Extension popup
 ├── icons/                # Extension icons
@@ -86,24 +104,33 @@ The extension recognizes many luxury and classic car brands including:
 - BMW, Audi, Jaguar, Maserati
 - And many more...
 
-### Market Value Algorithm
-The extension uses a simplified algorithm that considers:
-- **Base Value**: Different for each brand (Ferrari: $150k, Porsche: $80k, etc.)
-- **Age Factor**: Classic cars (20+ years) get appreciation bonuses
-- **Rarity Multiplier**: Rare brands get higher multipliers
-- **Condition Levels**: Good (80%), Excellent (100%), Concours (130%)
+### Supported Watch Brands
+The extension recognizes major luxury watch brands including:
+- Rolex, Patek Philippe, Audemars Piguet
+- Omega, Cartier, IWC, Jaeger-LeCoultre
+- Vacheron Constantin, Breguet, A. Lange & Söhne
+- Richard Mille, Hublot, Panerai
+- And many more...
+
+## Why Google Search Integration?
+
+- **Real-time Data**: Always current market information
+- **No Fake Estimates**: No outdated or inaccurate pricing
+- **Comprehensive Results**: Access to auction results, dealer listings, and market analysis
+- **AI Overview**: Google's AI often provides instant pricing summaries
+- **User Control**: Users can research and validate prices themselves
 
 ## Limitations & Future Improvements
 
 ### Current Limitations
-- Uses estimated market values rather than real-time data
-- Limited to collectingcars.com domain
-- Basic car detection algorithm
+- Limited to collectingcars.com and watchcollecting.com domains
+- Requires manual Google search for pricing data
+- No automatic price extraction from search results
 
 ### Planned Improvements
-- Integration with real car valuation APIs (Edmunds, Kelley Blue Book)
-- Support for more car websites
-- Enhanced car detection using AI/ML
+- Integration with real watch valuation APIs
+- Support for more collectibles sites
+- Enhanced item detection using AI/ML
 - Historical price tracking
 - User customization options
 - Export functionality
@@ -111,25 +138,21 @@ The extension uses a simplified algorithm that considers:
 ## Privacy & Security
 
 - **No Data Collection**: The extension doesn't collect or store any personal information
-- **Local Processing**: All car detection and value calculation happens locally in your browser
+- **Local Processing**: All item detection happens locally in your browser
 - **No External Tracking**: No analytics or tracking scripts
 - **Open Source**: Full transparency of what the extension does
 
 ## Troubleshooting
 
 ### Extension Not Working?
-1. **Check URL**: Make sure you're on a collectingcars.com car listing page
+1. **Check URL**: Make sure you're on a supported site (collectingcars.com or watchcollecting.com)
 2. **Wait for Load**: Give the page 3-5 seconds to fully load
 3. **Check Console**: Open Developer Tools (F12) and look for any error messages
 4. **Reload Extension**: Go to `chrome://extensions/` and reload the extension
 
-### Values Seem Incorrect?
-- The extension provides estimates, not exact market values
-- Real car values depend on many factors: mileage, history, modifications, etc.
-- Always consult professional appraisers for accurate valuations
-
-### Overlay Not Visible?
-- Check if the extension is enabled in `chrome://extensions/`
+### Item Not Detected?
+- Check if the page has a clear title or heading
+- Make sure the item brand/make is in our supported lists
 - Try refreshing the page
 - Check if any ad blockers are interfering
 
@@ -139,8 +162,8 @@ This is an open-source project! Feel free to:
 - Report bugs or issues
 - Suggest new features
 - Submit pull requests
-- Improve the car detection algorithm
-- Add support for more car websites
+- Improve the item detection algorithm
+- Add support for more collectibles websites
 
 ## License
 
@@ -148,14 +171,14 @@ This project is open source and available under the MIT License.
 
 ## Disclaimer
 
-**Important**: This extension provides estimated market values for educational and entertainment purposes only. The values are approximations and should not be used for:
+**Important**: This extension provides access to market data through Google search for educational and entertainment purposes only. The values are from external sources and should not be used for:
 - Making purchase decisions
 - Insurance purposes
 - Investment decisions
 - Legal or financial advice
 
-Always consult with qualified professionals for accurate car valuations and financial decisions.
+Always consult with qualified professionals for accurate valuations and financial decisions.
 
 ---
 
-**Happy Car Browsing! 🚗💨**
+**Happy Collecting! 🚗⌚✨**
