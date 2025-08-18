@@ -16,7 +16,7 @@
     {
       "matches": [
         "https://collectingcars.com/for-sale/*",
-        "https://watchcollecting.com/*"
+        "https://watchcollecting.com/for-sale/*"
       ],
       "js": ["content.js"],
       "css": ["styles.css"]
